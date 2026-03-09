@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro | Registro de Horas</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="animated-bg">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+        <span class="blob blob-3"></span>
+    </div>
+
+    <div class="auth-layout">
+
+        <section class="auth-showcase">
+            <div class="overlay"></div>
+
+            <div class="showcase-content">
+                <div class="showcase-badge">📋 Crear cuenta</div>
+                <h1>Empieza a registrar tus horas con una experiencia moderna</h1>
+                <p>
+                    Crea tu cuenta y accede a un sistema ordenado para gestionar
+                    tus registros, estadísticas y avances semanales.
+                </p>
+
+                <div class="showcase-stats">
+                    <div class="stat-card">
+                        <span class="stat-number">+ Control</span>
+                        <span class="stat-label">Registros organizados</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">+ Orden</span>
+                        <span class="stat-label">Historial accesible</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">+ Gestión</span>
+                        <span class="stat-label">Panel profesional</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="logo-circle">📝</div>
+                    <h2>Crear cuenta</h2>
+                    <p>Completa los datos para registrarte</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alerts-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" class="auth-form">
+                    <div class="input-group">
+                        <label for="username">Usuario</label>
+                        <input type="text" id="username" name="username" placeholder="Crea tu usuario" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" placeholder="Crea tu contraseña" required>
+                    </div>
+
+                    <button type="submit" class="auth-btn">Registrarse</button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>¿Ya tienes cuenta?</p>
+                    <a href="/login">Iniciar sesión</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

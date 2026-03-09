@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Registro de Horas</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="animated-bg">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+        <span class="blob blob-3"></span>
+    </div>
+
+    <div class="auth-layout">
+
+        <section class="auth-showcase">
+            <div class="overlay"></div>
+
+            <div class="showcase-content">
+                <div class="showcase-badge">⏱ Sistema interno IDISAC</div>
+                <h1>Controla tu jornada de forma clara y profesional</h1>
+                <p>
+                    Registra ingresos, salidas y monitorea tus horas trabajadas
+                    con un panel moderno, limpio y fácil de usar.
+                </p>
+
+                <div class="showcase-stats">
+                    <div class="stat-card">
+                        <span class="stat-number">30h</span>
+                        <span class="stat-label">Meta semanal</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">100%</span>
+                        <span class="stat-label">Control simple</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">Excel</span>
+                        <span class="stat-label">Exportación rápida</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="logo-circle">⏱</div>
+                    <h2>Registro de Horas</h2>
+                    <p>Ingresa a tu cuenta para continuar</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alerts-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" class="auth-form">
+                    <div class="input-group">
+                        <label for="username">Usuario</label>
+                        <input type="text" id="username" name="username" placeholder="Ingresa tu usuario" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" placeholder="Ingresa tu contraseña" required>
+                    </div>
+
+                    <button type="submit" class="auth-btn">Ingresar</button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>¿No tienes cuenta?</p>
+                    <a href="/signup">Crear una cuenta</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

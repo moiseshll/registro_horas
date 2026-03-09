@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Registro de Horas</title>
+
+<style>
+
+body{
+font-family: Arial;
+margin:40px;
+}
+
+button{
+padding:10px;
+font-size:16px;
+margin:5px;
+}
+
+table{
+border-collapse: collapse;
+margin-top:20px;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Registro de Horas de Prácticas</h1>
+
+<h2>Total de horas: {{horas}}</h2>
+<h3>Meta semanal: 30 horas</h3>
+
+<a href="/ingreso">
+<button>Registrar Ingreso</button>
+</a>
+
+<a href="/salida">
+<button>Registrar Salida</button>
+</a>
+
+<table>
+
+<tr>
+<th>Ingreso</th>
+<th>Salida</th>
+</tr>
+
+{% for r in registros %}
+
+<tr>
+<td>{{r.ingreso}}</td>
+<td>{{r.salida}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>

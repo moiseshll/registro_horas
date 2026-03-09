@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Registro de Horas</title>
+    <link rel="stylesheet" href="/static/style_dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard">
+
+    <div class="bg-motion">
+        <span class="bg-orb orb-1"></span>
+        <span class="bg-orb orb-2"></span>
+        <span class="bg-orb orb-3"></span>
+    </div>
+
+    <div class="dashboard-shell">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">⏱</div>
+                <div class="brand-text">
+                    <h2>IDISAC</h2>
+                    <p>Registro de horas</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <div class="menu-item active">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item">
+                    <span>🕒</span>
+                    <span>Asistencia</span>
+                </div>
+                <div class="menu-item">
+                    <span>📅</span>
+                    <span>Semana</span>
+                </div>
+                <div class="menu-item">
+                    <span>📁</span>
+                    <span>Exportación</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Panel de control</p>
+                <small>IDISAC · Sistema interno</small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Bienvenido, {{ session['username'] }}</h1>
+                    <p>Gestiona tu jornada laboral y monitorea tu avance semanal</p>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="user-chip">
+                        <span class="user-chip-label">Usuario activo</span>
+                        <strong>{{ session['username'] }}</strong>
+                    </div>
+                    <a href="/logout" class="logout-btn">Cerrar sesión</a>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="alerts-container dashboard-alerts">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="hero-card">
+                <div class="hero-left">
+                    <span class="hero-badge">Meta semanal</span>
+                    <h2>{{ horas }} horas acumuladas</h2>
+                    <p>Lleva control de tus horas trabajadas y alcanza tu objetivo semanal de 30 horas.</p>
+
+                    <div class="progress-wrap">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: {{ progreso }}%;"></div>
+                        </div>
+                        <div class="progress-meta">
+                            <span>{{ horas }} / 30 horas completadas</span>
+                            <span>{{ progreso|round(0) }}%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-right">
+                    <div class="hero-stat">
+                        <span class="hero-stat-label">Meta</span>
+                        <strong>30 h</strong>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-label">Estado</span>
+                        <strong>{% if horas >= 30 %}Cumplido{% else %}En progreso{% endif %}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon gradient-1">📈</div>
+                    <div class="kpi-content">
+                        <span>Promedio diario</span>
+                        <h3>{{ promedio }} h</h3>
+                        <p>Promedio de horas registradas</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon gradient-2">🔥</div>
+                    <div class="kpi-content">
+                        <span>Máximo diario</span>
+                        <h3>{{ maximo }} h</h3>
+                        <p>Mayor registro en un día</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon gradient-3">📅</div>
+                    <div class="kpi-content">
+                        <span>Días trabajados</span>
+                        <h3>{{ dias_trabajados }}</h3>
+                        <p>Días con actividad registrada</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-grid">
+
+                <div class="panel panel-large">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Horas por día</h3>
+                            <p>Distribución de la semana actual</p>
+                        </div>
+                        <span class="panel-tag">Semana actual</span>
+                    </div>
+
+                    <div class="chart-box">
+                        <canvas id="horasChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Resumen semanal</h3>
+                            <p>Vista rápida por día</p>
+                        </div>
+                    </div>
+
+                    <div class="calendar-list">
+                        {% for dia in dias %}
+                        <div class="calendar-card">
+                            <div class="calendar-day">{{ dia }}</div>
+                            <div class="calendar-value">{{ horas_dia[loop.index0] }} h</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Acciones rápidas</h3>
+                            <p>Gestiona tus registros</p>
+                        </div>
+                    </div>
+
+                    <div class="actions-grid">
+                        <a href="/ingreso" class="action-card action-primary">
+                            <div class="action-icon">🟢</div>
+                            <div>
+                                <strong>Registrar ingreso</strong>
+                                <span>Inicia tu jornada</span>
+                            </div>
+                        </a>
+
+                        <a href="/salida" class="action-card action-danger">
+                            <div class="action-icon">🔴</div>
+                            <div>
+                                <strong>Registrar salida</strong>
+                                <span>Cierra tu jornada</span>
+                            </div>
+                        </a>
+
+                        <a href="/exportar" class="action-card action-dark">
+                            <div class="action-icon">📄</div>
+                            <div>
+                                <strong>Exportar Excel</strong>
+                                <span>Descargar historial</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="panel history-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Historial de registros</h3>
+                        <p>Últimos movimientos registrados</p>
+                    </div>
+                    <span class="panel-tag">Historial</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Ingreso</th>
+                                <th>Salida</th>
+                                <th>Horas</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if registros %}
+                                {% for r in registros %}
+                                <tr>
+                                    <td>{{ r.id }}</td>
+                                    <td>{{ r.ingreso }}</td>
+                                    <td>{{ r.salida }}</td>
+                                    <td><span class="hours-pill">{{ r.horas }}</span></td>
+                                    <td>
+                                        {% if r.estado == 'completo' %}
+                                            <span class="status-pill status-success">Completo</span>
+                                        {% elif r.estado == 'parcial' %}
+                                            <span class="status-pill status-warning">Parcial</span>
+                                        {% elif r.estado == 'abierto' %}
+                                            <span class="status-pill status-info">Abierto</span>
+                                        {% else %}
+                                            <span class="status-pill status-error">Error</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="empty-row">
+                                        Aún no hay registros disponibles.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('horasChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ dias | tojson }},
+                datasets: [{
+                    label: 'Horas trabajadas',
+                    data: {{ horas_dia | tojson }},
+                    backgroundColor: [
+                        '#d32f2f',
+                        '#e53935',
+                        '#ef5350',
+                        '#f0625f',
+                        '#ff6f61'
+                    ],
+                    borderRadius: 12,
+                    borderSkipped: false,
+                    barThickness: 36
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1200,
+                    easing: 'easeOutQuart'
+                },
+                layout: {
+                    padding: {
+                        top: 10,
+                        right: 10,
+                        bottom: 0,
+                        left: 0
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#64748b',
+                            font: {
+                                size: 12
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Horas',
+                            color: '#475569',
+                            font: {
+                                size: 13,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(148, 163, 184, 0.18)',
+                            drawBorder: false
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#64748b',
+                            font: {
+                                size: 12,
+                                weight: '600'
+                            }
+                        },
+                        grid: {
+                            display: false,
+                            drawBorder: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        padding: 12,
+                        cornerRadius: 10,
+                        displayColors: false
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
